@@ -1,0 +1,49 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+
+# Logs & OS junk
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Raw source asset archives & uncompressed working folders (keep repo lean for GitHub!)
+*.rar
+*.zip
+*.7z
+*.blend
+*.blend1
+*.fbx
+*.FBX
+/*.glb
+_extracted/
+Dry_Pebbles_Grassy_\[4K\]/
+fantasy_house_export/
+ForestPack/
+mclaren_p1_gtr_2015-gltf/
+
+# Capacitor generated web-asset copy & Gradle build outputs (CI regenerates via npm run build && cap sync android!)
+android/app/src/main/assets/public/
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/captures/
+*.apk
+*.aab
+
+# Explicitly keep all optimized runtime assets in public/assets/, icons, & Cloudflare headers!
+!public/assets/
+!public/assets/**
+!public/icons/
+!public/icons/**
+!public/_headers

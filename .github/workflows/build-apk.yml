@@ -1,0 +1,78 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    name: Build AURELIA.apk
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24 (required by Capacitor CLI 9)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Set up Java 21 (Temurin — required by Capacitor Android Gradle config)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'tools platform-tools'
+
+      - name: Install Android SDK 37 platform (if needed)
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-37" "build-tools;36.0.0" || true
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web app (Vite + TypeScript)
+        run: npm run build
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Stage AURELIA.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk AURELIA.apk
+
+      - name: Upload AURELIA.apk Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AURELIA-Android-APK
+          path: AURELIA.apk
+          retention-days: 30
+
+      - name: Attach AURELIA.apk to rolling latest Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: AURELIA (Latest Android Build)
+          body: |
+            Automated debug Android APK build for **AURELIA** (`com.aurelia.world`).
+            Download `AURELIA.apk` below to install on your Android device.
+          prerelease: false
+          make_latest: 'true'
+          files: AURELIA.apk
